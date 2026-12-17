@@ -2,7 +2,7 @@
 
 Resolução da Prova 2 (Modelo B) da disciplina Métodos Quantitativos Aplicados (`PGCON0001`), do Programa de Pós-Graduação em Ciências Contábeis da Universidade Federal do Pará (PPGC/ICSA/UFPA), executada em R / RStudio com equivalência aos comandos do Stata indicados na Folha de apoio.
 
-* **Discente:** Jeancarlos da Silva Soares (Matrícula: `202689770007`)
+* **Discente:** Jeancarlos S Soares (Matrícula: `****89778888`)
 * **Professor:** Dr. Rinaldo de Sousa Guimarães
 * **Período:** 2026.2
 * **Base de dados:** `Base_Prova_B.xlsx` (painel balanceado com 50 companhias abertas brasileiras não financeiras, de 2020 a 2024, $N = 250$).
