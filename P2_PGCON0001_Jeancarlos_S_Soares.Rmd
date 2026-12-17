@@ -1,0 +1,542 @@
+---
+output:
+  pdf_document:
+    latex_engine: xelatex
+    number_sections: false
+    toc: false
+    fig_caption: true
+fontsize: 12pt
+geometry: "a4paper, top=3cm, bottom=2cm, left=3cm, right=2cm"
+mainfont: "Times New Roman"
+monofont: "Courier New"
+monofontoptions: "Scale=0.88"
+lang: pt-BR
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{float}
+  - \usepackage{array}
+  - \usepackage{tabularx}
+  - \usepackage{caption}
+  - \usepackage{fancyhdr}
+  - \usepackage{microtype}
+  - \usepackage{setspace}
+  - \usepackage{indentfirst}
+  - \onehalfspacing
+  - \setlength{\parindent}{1.25cm}
+  - \setlength{\parskip}{0pt}
+  - \floatplacement{figure}{H}
+  - \floatplacement{table}{H}
+  - \captionsetup{font={small,singlespacing}, labelfont=bf, labelsep=colon, justification=raggedright, singlelinecheck=false, skip=4pt}
+  - \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+  - \pagestyle{fancy}
+  - \fancyhf{}
+  - \rhead{\fontsize{10}{12}\selectfont \thepage}
+  - \renewcommand{\headrulewidth}{0pt}
+  - \renewcommand{\footrulewidth}{0pt}
+  - \setlength{\headheight}{15pt}
+  - \makeatletter
+  - \renewcommand\section{\@startsection{section}{1}{\z@}{-16pt plus -2pt minus -2pt}{6pt plus 2pt}{\normalfont\fontsize{12}{15}\bfseries}}
+  - \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-12pt plus -2pt minus -2pt}{4pt plus 2pt}{\normalfont\fontsize{12}{15}\bfseries}}
+  - \makeatother
+  - \sloppy
+---
+
+\thispagestyle{empty}
+
+\begin{singlespacing}
+\begin{center}
+\textbf{UNIVERSIDADE FEDERAL DO PARÁ}\\
+\textbf{INSTITUTO DE CIÊNCIAS SOCIAIS APLICADAS}\\
+\textbf{PROGRAMA DE PÓS-GRADUAÇÃO EM CIÊNCIAS CONTÁBEIS}\\[12pt]
+\textbf{PROVA 2: MODELO B}\\
+Métodos Quantitativos Aplicados (PGCON0001)
+\end{center}
+
+\vspace{6pt}
+\noindent
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\textbf{Professor:} & Dr. Rinaldo de Sousa Guimarães \\
+\textbf{Discente:} & Jeancarlos da Silva Soares (Matrícula: 202689770007) \\
+\textbf{Data:} & Dezembro de 2026 \\
+\textbf{Base de dados:} & \texttt{Base\_Prova\_B.xlsx} (50 companhias abertas não financeiras, 2020 a 2024; $N = 250$) \\
+\textbf{Software e script:} & R 4.6.1 / RStudio, arquivo \texttt{P2\_PGCON0001\_Jeancarlos\_Soares.R} \\
+\textbf{Significância:} & $\alpha = 5\%$ em todos os testes de hipóteses \\
+\end{tabularx}
+\end{singlespacing}
+
+\vspace{8pt}
+
+# 1 QUESTÃO 1 (2,00 pt.)
+
+A Tabela 1 reúne o gabarito da Questão 1 e os comandos equivalentes no Stata e no R (script, bloco Q1).
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Gabarito da Questão 1 e correspondência de comandos (Stata e R).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}ccLp{3.0cm}p{4.3cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Resp.} & \textbf{Assunto} & \textbf{Stata} & \textbf{R (RStudio)} \\
+\midrule
+a & (A) & Normalidade (Shapiro-Wilk) & \texttt{swilk var} & \texttt{shapiro.test(x)} \\
+b & (B) & Duas amostras pareadas não normais (Wilcoxon) & \texttt{signrank x1 = x2} & \texttt{wilcox.test(x1, x2, paired = TRUE)} \\
+c & (D) & Correlação linear de Pearson ($r = -0{,}65$) & \texttt{pwcorr y x, sig} & \texttt{cor.test(y, x, method = "pearson")} \\
+d & (C) & Heterocedasticidade (Breusch-Pagan e erros robustos) & \texttt{estat hettest}; \texttt{vce(robust)} & \texttt{car::ncvTest()}; \texttt{vcovHC(..., "HC1")} \\
+e & (E) & Razão de chances (\textit{odds ratio}) no logit & \texttt{logit y x, or} & \texttt{exp(coef(glm(..., binomial)))} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base nos comandos do bloco Q1.
+\end{singlespacing}
+\end{table}
+
+**a) Alternativa (A):** *não se rejeita $H_0$; não há evidência contra a normalidade do endividamento, de modo que testes paramétricos podem ser utilizados.*
+
+No teste de Shapiro-Wilk, $H_0$ estabelece que a amostra provém de população normal $N(\mu, \sigma^2)$, contra $H_1$ de que não provém. Como $p = 0{,}42 > 0{,}05$, não se rejeita $H_0$, permitindo o uso de testes paramétricos (FÁVERO; BELFIORE, 2017, p. 193-195, 198, 204; GUJARATI; PORTER, 2011, p. 139, 142; Folha de apoio, p. 11). As opções (B) e (E) contrariam a regra do $p$-valor; (C) confunde normalidade com igualdade entre empresas; (D) trata o $p$-valor como média amostral.
+
+**b) Alternativa (B):** *teste de Wilcoxon para amostras pareadas (signed-rank).*
+
+Como as mesmas 30 empresas são avaliadas antes e depois da norma, trata-se de duas amostras emparelhadas. Sem normalidade nas diferenças, aplica-se a alternativa não paramétrica ao teste $t$ pareado: o teste de Wilcoxon de sinais por postos, que usa tanto o sinal quanto a magnitude das diferenças (FÁVERO; BELFIORE, 2017, p. 245, 259, Quadro 8.1 e Seção 8.3.3; STEVENSON, 2001, p. 311; GUIMARÃES, 2026, slides *Testes de Hipóteses*). Teste $t$ independente (A) e Mann-Whitney (C) exigem grupos independentes; Kruskal-Wallis (D) e ANOVA (E) servem para três ou mais grupos independentes.
+
+**c) Alternativa (D):** *há associação linear negativa, moderada e estatisticamente significativa: empresas mais rentáveis tendem a ser menos endividadas.*
+
+O sinal de $r = -0{,}65$ indica direção negativa; pela regra da Folha de apoio ($0{,}40 \le |r| \le 0{,}69$), a intensidade é moderada; e $p < 0{,}01 \le 0{,}05$ confirma significância estatística (FÁVERO; BELFIORE, 2017, p. 118; GUJARATI; PORTER, 2011, p. 43; STEVENSON, 2001, Cap. 14; Folha de apoio, p. 11). A alternativa (A) confunde $r$ com $r^2 = 0{,}4225$ (42,25\%) e atribui causalidade; (B) e (E) ignoram que $r$ varia de $-1$ a $+1$; (C) lê a correlação como inclinação causal de regressão.
+
+**d) Alternativa (C):** *os coeficientes continuam não viesados, mas os erros-padrão usuais são inválidos; uma solução é usar erros-padrão robustos (opção `robust` no Stata).*
+
+Com heterocedasticidade, os estimadores de MQO continuam lineares, não viesados e consistentes, mas perdem eficiência e produzem erros-padrão usuais viesados, o que invalida os testes $t$ e $F$. Os erros-padrão robustos de White (`vce(robust)` no Stata; `vcovHC(..., type = "HC1")` no R) mantêm os coeficientes e corrigem a inferência (FÁVERO; BELFIORE, 2017, p. 556-558; GUJARATI; PORTER, 2011, p. 379-380, 390, 393-394, 404, 414).
+
+**e) Alternativa (E):** *para empresas do Novo Mercado, a chance (odds) de emitir debêntures é 80% maior do que para as demais, mantidas constantes as outras variáveis.*
+
+No modelo logit, $\text{OR} = e^{\hat{\beta}} = 1{,}80 > 1$ indica aumento na chance (*odds*) de $(\text{OR} - 1) \times 100\% = (1{,}80 - 1) \times 100\% = 80\%$ em relação às demais empresas (`nm = 0`), mantidas constantes as outras variáveis (FÁVERO; BELFIORE, 2017, Cap. 13, Seção 13.2 e p. 651; GUJARATI; PORTER, 2011, p. 550-552, 557, 560; Folha de apoio, p. 11).
+
+# 2 QUESTÃO 2 (1,00 pt.)
+
+**a)** Para o teste de Shapiro-Wilk no exercício de 2024 ($n = 50$, $\alpha = 5\%$), formulam-se as seguintes hipóteses para cada variável (FÁVERO; BELFIORE, 2017, p. 193-195, 198; STEVENSON, 2001, p. 221-229):
+
+* **Endividamento (`alav`):** $H_0$: a variável `alav` provém de população com distribuição normal, $X \sim N(\mu, \sigma^2)$; $H_1$: a variável `alav` não provém de população com distribuição normal, $X \not\sim N(\mu, \sigma^2)$.
+* **Ativo total (`ativo`):** $H_0$: a variável `ativo` provém de população com distribuição normal, $X \sim N(\mu, \sigma^2)$; $H_1$: a variável `ativo` não provém de população com distribuição normal, $X \not\sim N(\mu, \sigma^2)$.
+
+Regra de decisão: rejeita-se $H_0$ se $p \le 0{,}05$; se $p > 0{,}05$, não se rejeita $H_0$ (GUJARATI; PORTER, 2011, p. 142; Folha de apoio, p. 11).
+
+**b)** Os testes foram executados com `shapiro.test()` (equivalente a `swilk alav ativo if ano==2024`; script, bloco Q2). Os resultados constam na Tabela 2 e na Figura 1.
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Teste de Shapiro-Wilk e medidas-resumo para \texttt{alav} e \texttt{ativo} em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}rrrrrrL@{}}
+\toprule
+\textbf{Variável} & \textbf{$n$} & \textbf{Média} & \textbf{Mediana} & \textbf{DP} & \textbf{$W$} & \textbf{$p$-valor} & \textbf{Decisão ($\alpha = 5\%$)} \\
+\midrule
+\texttt{alav} (\%) & 50 & 53,47 & 53,87 & 13,27 & 0,96417 & 0,1329 & Não rejeita $H_0$ (normal) \\
+\texttt{ativo} (R\$ mi) & 50 & 12.641,58 & 5.400,00 & 20.046,71 & 0,59504 & $< 0{,}0001$ & Rejeita $H_0$ (não normal) \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (comando \texttt{shapiro.test()}, bloco Q2). Nota: para \texttt{ativo}, o $p$-valor exato foi $1{,}645 \times 10^{-10}$.
+\end{singlespacing}
+\end{table}
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Histograma com curva normal teórica e Q-Q plot para \texttt{alav} e \texttt{ativo} em 2024 ($n = 50$).}
+\centering
+\includegraphics[width=0.95\textwidth]{fig_Q2_normalidade_2024.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q2).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+Para `alav`, $W = 0{,}96417$ e $p = 0{,}1329 > 0{,}05$. Logo, não se rejeita $H_0$: não há evidência contra a normalidade do endividamento em 2024 (média de 53,47\% próxima da mediana de 53,87\%). Para `ativo`, $W = 0{,}59504$ e $p = 1{,}645 \times 10^{-10} \le 0{,}05$. Rejeita-se $H_0$: o ativo total em nível não segue distribuição normal e apresenta forte assimetria à direita, com média (R\$ 12.641,58 milhões) superior ao dobro da mediana (R\$ 5.400,00 milhões) e máximo de R\$ 106.037,70 milhões (GUJARATI; PORTER, 2011, p. 312, 812).
+
+Esses resultados trazem três implicações para as questões seguintes:
+
+1. **Testes sobre `alav` (Questão 3):** como `alav` é compatível com a normalidade, o teste $t$ paramétrico pode ser utilizado se a normalidade se mantiver dentro de cada grupo (`nm = 0` e `nm = 1`) e verificada a igualdade de variâncias. Quando seus pressupostos são atendidos, o teste paramétrico é preferível por ter maior poder que o teste de Mann-Whitney (FÁVERO; BELFIORE, 2017, p. 195, 245; GUIMARÃES, 2026, slides *Testes de Hipóteses*).
+2. **Uso de `ln_ativo` (Questões 4 a 7):** a forte assimetria de `ativo` em nível prejudica medidas lineares como a correlação de Pearson e eleva o risco de heterocedasticidade nas regressões. A transformação logarítmica `ln_ativo = log(ativo)`, prática padrão em finanças e contabilidade para medir porte empresarial (FÁVERO; BELFIORE, 2017, p. 566; GUJARATI; PORTER, 2011, p. 312, 398-399), reduz a assimetria e torna a variável compatível com a normalidade em 2024 ($W = 0{,}97525$; $p = 0{,}3730 > 0{,}05$).
+3. **Regressão por MQO (Questão 5):** a normalidade exigida para a validade exata dos testes $t$ e $F$ em amostras pequenas refere-se aos resíduos do modelo, e não às variáveis explicativas isoladas. Ainda assim, usar `ln_ativo` em vez de `ativo` melhora a especificação funcional e reduz a chance de heterocedasticidade (GUJARATI; PORTER, 2011, p. 128, 398-399).
+
+# 3 QUESTÃO 3 (1,00 pt.)
+
+**a)** Os pressupostos do teste $t$ foram verificados em 2024 com `shapiro.test()` em cada grupo e `var.test()` para a razão de variâncias (equivalentes a `swilk` por `nm` e `sdtest alav if ano==2024, by(nm)`; script, bloco Q3). Os resultados aparecem nas Tabelas 3 e 4.
+
+* **Normalidade por grupo (Shapiro-Wilk):** $H_0$: `alav` tem distribuição normal no grupo $g$; $H_1$: não tem distribuição normal. Para `nm = 0` ($n_0 = 29$), $W = 0{,}95879$ e $p = 0{,}3068 > 0{,}05$; para `nm = 1` ($n_1 = 21$), $W = 0{,}93730$ e $p = 0{,}1926 > 0{,}05$. Não se rejeita $H_0$ em nenhum dos dois grupos, logo não há evidência contra a normalidade (FÁVERO; BELFIORE, 2017, p. 198).
+* **Homogeneidade das variâncias (teste $F$ / `sdtest`):** $H_0$: $\sigma_0^2 = \sigma_1^2$; $H_1$: $\sigma_0^2 \neq \sigma_1^2$. Obteve-se $F(28, 20) = 0{,}8005$ e $p = 0{,}5770 > 0{,}05$. Não se rejeita $H_0$: as variâncias podem ser consideradas homogêneas. Assim, a versão indicada é o teste $t$ de Student clássico com variâncias iguais (FÁVERO; BELFIORE, 2017, p. 205, 218-222).
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Estatísticas descritivas e teste de Shapiro-Wilk para \texttt{alav} por segmento em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrrp{2.6cm}@{}}
+\toprule
+\textbf{Grupo} & \textbf{$n$} & \textbf{Média (\%)} & \textbf{Mediana (\%)} & \textbf{DP (\%)} & \textbf{$W$} & \textbf{$p$-valor} & \textbf{Decisão (5\%)} \\
+\midrule
+Demais segmentos (\texttt{nm = 0}) & 29 & 54,78 & 53,82 & 12,67 & 0,95879 & 0,3068 & Não rejeita $H_0$ \\
+Novo Mercado (\texttt{nm = 1}) & 21 & 51,66 & 53,91 & 14,16 & 0,93730 & 0,1926 & Não rejeita $H_0$ \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (comandos \texttt{mean()}, \texttt{median()}, \texttt{sd()} e \texttt{shapiro.test()}, bloco Q3).
+\end{singlespacing}
+\end{table}
+
+**b)** Aplicaram-se o teste $t$ de Student clássico (`t.test(g0, g1, var.equal = TRUE)`, equivalente a `ttest alav if ano==2024, by(nm)`) e o teste de Mann-Whitney (`wilcox.test(g0, g1, exact = FALSE, correct = FALSE)` com cálculo da estatística $z$, equivalente a `ranksum`; bloco Q3).
+
+* **Médias dos grupos:** $\bar{x}_{nm=0} = 54{,}78\%$ ($n_0 = 29$) e $\bar{x}_{nm=1} = 51{,}66\%$ ($n_1 = 21$), com diferença amostral de $3{,}12$ p.p. (IC 95\%: $[-4{,}54;\; 10{,}79]$ p.p.).
+* **Teste $t$ de Student (variâncias iguais):** $H_0: \mu_0 = \mu_1$ contra $H_1: \mu_0 \neq \mu_1$. Resultado: $t(48) = 0{,}8191$ e $p = 0{,}4168 > 0{,}05$. Não se rejeita $H_0$.
+* **Teste de Mann-Whitney (*rank-sum*):** $H_0: \text{Md}_0 = \text{Md}_1$ contra $H_1: \text{Md}_0 \neq \text{Md}_1$. Resultado: $z = 0{,}7568$ ($W = 343{,}0$) e $p = 0{,}4492 > 0{,}05$. Não se rejeita $H_0$.
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Testes de pressupostos e comparação de \texttt{alav} por \texttt{nm} em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Lllrp{2.7cm}@{}}
+\toprule
+\textbf{Teste} & \textbf{$H_0$} & \textbf{Estatística} & \textbf{$p$-valor} & \textbf{Decisão (5\%)} \\
+\midrule
+Razão de variâncias ($F$ / \texttt{sdtest}) & $\sigma_0^2 = \sigma_1^2$ & $F(28, 20) = 0{,}8005$ & 0,5770 & Não rejeita $H_0$ \\
+Teste $t$ de Student (variâncias iguais) & $\mu_0 = \mu_1$ & $t(48) = 0{,}8191$ & 0,4168 & Não rejeita $H_0$ \\
+Mann-Whitney (Wilcoxon \textit{rank-sum}) & $\text{Md}_0 = \text{Md}_1$ & $z = 0{,}7568$ ($W = 343{,}0$) & 0,4492 & Não rejeita $H_0$ \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (comandos \texttt{var.test()}, \texttt{t.test(..., var.equal = TRUE)} e \texttt{wilcox.test(..., exact = FALSE, correct = FALSE)}, bloco Q3).
+\end{singlespacing}
+\end{table}
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Distribuição do endividamento (\texttt{alav}) por segmento de governança (\texttt{nm}) em 2024 ($n = 50$).}
+\centering
+\includegraphics[width=0.76\textwidth]{fig_Q3_alav_por_nm_2024.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q3).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+**c)** O teste mais adequado é o **teste $t$ de Student clássico (variâncias iguais)**. As duas amostras são independentes, a variável é contínua em escala de razão e tanto a normalidade nos dois grupos quanto a homogeneidade das variâncias foram satisfeitas no item (a). Nessas condições, o teste paramétrico preserva a informação original dos dados e tem maior poder estatístico que o teste de Mann-Whitney (FÁVERO; BELFIORE, 2017, p. 218-222, 245 e Seção 8.4.2; STEVENSON, 2001, p. 317; GUIMARÃES, 2026, slides *Testes de Hipóteses*).
+
+No contexto do problema, embora a média de endividamento das companhias do Novo Mercado (51,66\%) seja 3,12 pontos percentuais menor que a das demais (54,78\%), essa diferença não é estatisticamente significativa ao nível de 5\% ($t(48) = 0{,}8191$; $p = 0{,}4168$), resultado confirmado pelo teste de Mann-Whitney ($z = 0{,}7568$; $p = 0{,}4492$). Não há evidência estatística de que o endividamento em 2024 difira entre empresas listadas e não listadas no Novo Mercado da B3 (GUJARATI; PORTER, 2011, p. 139).
+
+# 4 QUESTÃO 4 (1,00 pt.)
+
+As matrizes de correlação de Pearson e Spearman para 2024 ($n = 50$) foram calculadas com `Hmisc::rcorr(..., type = "pearson")` e `type = "spearman"` (equivalentes a `pwcorr ..., sig obs` e `spearman ..., stats(rho p) pw`; bloco Q4). Para cada par de variáveis, testa-se $H_0$: correlação populacional igual a zero ($\rho = 0$ ou $\rho_s = 0$) contra $H_1$: correlação diferente de zero, ao nível de 5\% (FÁVERO; BELFIORE, 2017, p. 109-112, 118).
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Matriz de correlação de Pearson ($r$) e $p$-valores entre parênteses em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}l*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Variável} & \textbf{\texttt{alav}} & \textbf{\texttt{ln\_ativo}} & \textbf{\texttt{tang}} & \textbf{\texttt{roa}} & \textbf{\texttt{cresc}} \\
+\midrule
+\texttt{alav} & 1,0000 & 0,2480 (0,0825) & \textbf{0,3287 (0,0198)} & -0,2383 (0,0955) & 0,0780 (0,5904) \\
+\texttt{ln\_ativo} & 0,2480 (0,0825) & 1,0000 & 0,0017 (0,9909) & -0,0310 (0,8306) & -0,2562 (0,0726) \\
+\texttt{tang} & \textbf{0,3287 (0,0198)} & 0,0017 (0,9909) & 1,0000 & -0,1163 (0,4212) & 0,0836 (0,5638) \\
+\texttt{roa} & -0,2383 (0,0955) & -0,0310 (0,8306) & -0,1163 (0,4212) & 1,0000 & 0,1346 (0,3515) \\
+\texttt{cresc} & 0,0780 (0,5904) & -0,2562 (0,0726) & 0,0836 (0,5638) & 0,1346 (0,3515) & 1,0000 \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (comando \texttt{Hmisc::rcorr(mat\_q4, type = "pearson")}, bloco Q4). Em negrito: pares com $p \le 0{,}05$.
+\end{singlespacing}
+\end{table}
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Matriz de correlação de Spearman ($\rho$) e $p$-valores entre parênteses em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}l*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Variável} & \textbf{\texttt{alav}} & \textbf{\texttt{ln\_ativo}} & \textbf{\texttt{tang}} & \textbf{\texttt{roa}} & \textbf{\texttt{cresc}} \\
+\midrule
+\texttt{alav} & 1,0000 & 0,2527 (0,0766) & \textbf{0,3294 (0,0195)} & \textbf{-0,3426 (0,0149)} & 0,0359 (0,8047) \\
+\texttt{ln\_ativo} & 0,2527 (0,0766) & 1,0000 & 0,0148 (0,9185) & -0,0152 (0,9164) & -0,2538 (0,0753) \\
+\texttt{tang} & \textbf{0,3294 (0,0195)} & 0,0148 (0,9185) & 1,0000 & -0,0579 (0,6898) & 0,0842 (0,5611) \\
+\texttt{roa} & \textbf{-0,3426 (0,0149)} & -0,0152 (0,9164) & -0,0579 (0,6898) & 1,0000 & 0,1738 (0,2275) \\
+\texttt{cresc} & 0,0359 (0,8047) & -0,2538 (0,0753) & 0,0842 (0,5611) & 0,1738 (0,2275) & 1,0000 \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (comando \texttt{Hmisc::rcorr(mat\_q4, type = "spearman")}, bloco Q4). Em negrito: pares com $p \le 0{,}05$.
+\end{singlespacing}
+\end{table}
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Diagramas de dispersão para \texttt{alav} $\times$ \texttt{tang} e \texttt{alav} $\times$ \texttt{roa} em 2024 ($n = 50$).}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_Q4_correlacoes_alav_2024.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q4).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+**a)** A variável com maior correlação em módulo com `alav` depende do coeficiente considerado (regra da Folha de apoio: abaixo de $0{,}40$, fraca; de $0{,}40$ a $0{,}69$, moderada; $0{,}70$ ou mais, forte):
+
+* **Em Pearson:** a maior correlação em módulo com `alav` é a de **`tang`** ($r = 0{,}3287$; $p = 0{,}0198$), de direção **positiva**, intensidade **fraca** ($|r| < 0{,}40$) e **estatisticamente significativa** a 5\% (rejeita-se $H_0$).
+* **Em Spearman:** a maior correlação em módulo é a de **`roa`** ($\rho = -0{,}3426$; $p = 0{,}0149$), de direção **negativa**, intensidade **fraca** e **estatisticamente significativa** a 5\% (rejeita-se $H_0$), seguida de perto por **`tang`** ($\rho = 0{,}3294$; $p = 0{,}0195$, positiva, fraca e significativa).
+
+Em ambos os casos, trata-se apenas de associação estatística, sem implicação de causalidade (GUJARATI; PORTER, 2011, p. 43; Folha de apoio, p. 11).
+
+**b)** Para o par `alav` $\times$ `roa`, o coeficiente de Pearson é $r = -0{,}2383$ ($p = 0{,}0955 > 0{,}05$, não se rejeita $H_0$: não significativo a 5\%), enquanto o de Spearman é $\rho = -0{,}3426$ ($p = 0{,}0149 \le 0{,}05$, rejeita-se $H_0$: estatisticamente significativo a 5\%). Os dois coeficientes indicam associação negativa e fraca, mas divergem em magnitude e significância.
+
+Essa diferença ocorre porque Pearson mede a relação **linear** usando os desvios dos valores originais em relação à média, sendo sensível a pontos extremos e desvios de linearidade, ao passo que Spearman usa **postos** (*rankings*), medindo associação **monotônica** e reduzindo o peso de valores atípicos (FÁVERO; BELFIORE, 2017, p. 109, 118; STEVENSON, 2001, Cap. 14; Folha de apoio, p. 11). Na Figura 3, a empresa `CIA03` reúne ao mesmo tempo o maior endividamento (`alav = 91,72%`) e a maior rentabilidade (`roa = 18,53%`) de 2024, fora do padrão inverso das demais companhias. Em Pearson, esse valor extremo aproxima $r$ de zero e eleva o $p$-valor acima de 5\%; em Spearman, a ordenação em postos reduz esse efeito.
+
+# 5 QUESTÃO 5 (2,00 pt.)
+
+**a)** O modelo de regressão linear múltipla por MQO foi estimado em 2024 ($n = 50$) com `lm(alav ~ ln_ativo + tang + roa + cresc, data = base_2024)` (equivalente a `regress alav ln_ativo tang roa cresc if ano==2024`; bloco Q5). A equação estimada é:
+
+$$\widehat{\text{alav}}_i = 22{,}3603 + 2{,}9334\,\ln(\text{ativo})_i + 0{,}2713\,\text{tang}_i - 0{,}5757\,\text{roa}_i + 0{,}1513\,\text{cresc}_i$$
+
+* **Ajuste ($R^2$ ajustado):** $R^2 = 0{,}2286$ e **$R^2_{\text{ajustado}} = 0{,}1600$** (16,00\%). Descontando o número de parâmetros estimados, as quatro variáveis explicam 16,00\% da variação de `alav` em 2024, percentual modesto, porém comum em dados de corte transversal em finanças corporativas (FÁVERO; BELFIORE, 2017, p. 522-525, 536-539; GUJARATI; PORTER, 2011, p. 217-218).
+* **Significância global (teste $F$):** testa-se $H_0: \beta_1 = \beta_2 = \beta_3 = \beta_4 = 0$ contra $H_1$: pelo menos um $\beta_j \neq 0$. Como $F(4, 45) = 3{,}3342$ e $p = 0{,}0179 \le 0{,}05$, **rejeita-se $H_0$**. O modelo é globalmente significativo ao nível de 5\% (GUJARATI; PORTER, 2011, p. 253-255).
+
+**b)** Pelos testes $t$ individuais ($H_0: \beta_j = 0$ contra $H_1: \beta_j \neq 0$, a 5\%):
+
+* **`tang`:** $\hat{\beta}_2 = 0{,}2713$ ($t = 2{,}1888$; $p = 0{,}0338 \le 0{,}05$; rejeita-se $H_0$). Pela interpretação nível-nível da Folha de apoio, a cada aumento de 1 ponto percentual na tangibilidade (`Imobilizado / Ativo total`), o endividamento (`alav`) aumenta, em média, **0,2713 ponto percentual**, mantidas constantes as demais variáveis. O sinal positivo está de acordo com a teoria de *trade-off*, na qual ativos tangíveis servem como garantia e facilitam a tomada de dívida.
+* **`ln_ativo`:** $\hat{\beta}_1 = 2{,}9334$ ($t = 2{,}0697$; $p = 0{,}0443 \le 0{,}05$; rejeita-se $H_0$). O coeficiente é **positivo** e **estatisticamente significativo** a 5\%: companhias de maior porte tendem a apresentar maior endividamento (variação média de $+2{,}9334$ p.p. em `alav` por unidade adicional de `ln_ativo`, ou cerca de $+0{,}0293$ p.p. a cada 1\% de aumento no ativo total), resultado também compatível com a teoria de *trade-off* (GUJARATI; PORTER, 2011, p. 191, 195).
+
+**c)** Os testes de pressupostos sobre o MQO original constam na Tabela 7 e na Figura 4 (bloco Q5).
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Diagnóstico de pressupostos do MQO original em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}p{2.7cm}p{3.0cm}p{2.7cm}rL@{}}
+\toprule
+\textbf{Pressuposto} & \textbf{Teste (R)} & \textbf{$H_0$ / Regra} & \textbf{Resultado} & \textbf{$p$-valor} & \textbf{Conclusão (5\%)} \\
+\midrule
+Normalidade dos resíduos & Shapiro-Wilk (\texttt{shapiro.test}) & $H_0$: resíduos $\sim N(0, \sigma^2)$ & $W = 0{,}93350$ & 0,0075 & Rejeita $H_0$ (violado) \\
+Ausência de multicolinearidade & VIF (\texttt{car::vif}) & $\text{VIF} > 10$ ou $\overline{\text{VIF}} > 5$ & Máx. $= 1{,}1008$; $\overline{\text{VIF}} = 1{,}0580$ & - & Atendido \\
+Homocedasticidade & BP/CW (\texttt{car::ncvTest}) & $H_0$: $\text{Var}(u_i \mid X_i) = \sigma^2$ & $\chi^2(1) = 0{,}0189$ & 0,8907 & Não rejeita $H_0$ (atendido) \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q5). Nota: VIFs individuais: \texttt{ln\_ativo} $= 1{,}0709$, \texttt{tang} $= 1{,}0248$, \texttt{roa} $= 1{,}0358$, \texttt{cresc} $= 1{,}1008$. O teste studentizado \texttt{lmtest::bptest()} sobre todos os regressores confirmou homocedasticidade ($\chi^2(4) = 6{,}7890$; $p = 0{,}1475$).
+\end{singlespacing}
+\end{table}
+
+Multicolinearidade (VIF médio de 1,0580, muito abaixo de 5) e homocedasticidade (`ncvTest`, equivalente a `estat hettest`, com $p = 0{,}8907 > 0{,}05$) são atendidas (FÁVERO; BELFIORE, 2017, p. 555, 558; GUJARATI; PORTER, 2011, p. 337, 390; Folha de apoio, p. 11). Já a normalidade dos resíduos é **violada** ($W = 0{,}93350$; $p = 0{,}0075 \le 0{,}05$), devido a dois resíduos positivos elevados: `CIA03` ($+42{,}48$ p.p.; resíduo padronizado $= 3{,}772$; distância de Cook $= 0{,}4712$) e `CIA19` ($+29{,}15$ p.p.) (FÁVERO; BELFIORE, 2017, p. 548).
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Diagnóstico dos resíduos do MQO original: Q-Q plot e resíduos contra valores ajustados (2024).}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_Q5_diagnostico_mqo_2024.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q5).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+**d)** O único pressuposto violado foi a normalidade dos resíduos, causada por valores extremos. Embora o MQO continue sendo MELNT sob o teorema de Gauss-Markov e assintoticamente normal (GUJARATI; PORTER, 2011, p. 489; FÁVERO; BELFIORE, 2017, p. 548), com $n = 50$ os *outliers* distorcem a distribuição residual e os testes $t$ e $F$.
+
+Adotou-se a **winsorização** (indicada na Folha de apoio), que preserva o tamanho amostral ($n = 50$) e a escala original das variáveis. Como o corte a 1\% e 99\% (`cuts(1 99)`) corresponde a $0{,}5$ observação por cauda em $n = 50$ e não altera nenhuma observação no critério `type = 2` do Stata (mantendo $W = 0{,}93350$; $p = 0{,}0075$), aplicou-se a winsorização nos **percentis 5\% e 95\%** (`cuts(5 95)`), com limites: `alav` $[32{,}51;\; 73{,}38]$, `ln_ativo` $[6{,}7155;\; 10{,}7361]$, `tang` $[11{,}35;\; 53{,}61]$, `roa` $[-1{,}12;\; 16{,}34]$ e `cresc` $[-15{,}33;\; 29{,}39]$. A equação reestimada é:
+
+$$\widehat{\text{alav}}_{w,i} = 26{,}3617 + 2{,}6430\,\ln(\text{ativo})_{w,i} + 0{,}2624\,\text{tang}_{w,i} - 0{,}8130\,\text{roa}_{w,i} + 0{,}1445\,\text{cresc}_{w,i}$$
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Comparação entre MQO original e MQO winsorizado a 5\% e 95\% em 2024 ($n = 50$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Lcrcc@{}}
+\toprule
+\textbf{Variável / Estatística} & \textbf{MQO original (EP)} & \textbf{$p$-valor} & \textbf{MQO wins. 5\%-95\% (EP)} & \textbf{$p$-valor} \\
+\midrule
+Constante & 22,3603 (13,4862) & 0,1043 & 26,3617 (11,2819) & 0,0240 \\
+\texttt{ln\_ativo} & 2,9334 (1,4173) & 0,0443 & 2,6430 (1,1908) & 0,0315 \\
+\texttt{tang} & 0,2713 (0,1240) & 0,0338 & 0,2624 (0,1050) & 0,0161 \\
+\texttt{roa} & -0,5757 (0,3539) & 0,1108 & \textbf{-0,8130 (0,2932)} & \textbf{0,0081} \\
+\texttt{cresc} & 0,1513 (0,1343) & 0,2660 & 0,1445 (0,1115) & 0,2017 \\
+\midrule
+$R^2$ / $R^2_{\text{ajustado}}$ & 0,2286 / 0,1600 & - & 0,3176 / 0,2569 & - \\
+Erro-padrão residual & 12,16 & - & 9,71 & - \\
+Teste $F(4, 45)$ & 3,3342 & 0,0179 & 5,2356 & 0,0015 \\
+Shapiro-Wilk resíduos ($W$) & 0,93350 & 0,0075 & 0,97882 & 0,5033 \\
+VIF médio / \texttt{ncvTest} ($\chi^2(1)$) & 1,0580 / 0,0189 & 0,8907 & 1,0514 / 0,0137 & 0,9069 \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (função \texttt{winsorizar(..., 0.05, 0.95)} com quantis \texttt{type = 2} e \texttt{lm()}, bloco Q5).
+\end{singlespacing}
+\end{table}
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Q-Q plot dos resíduos do MQO antes e depois da winsorização a 5\% e 95\% (2024).}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_Q5_comparacao_winsor_2024.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q5).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+Com a winsorização (Tabela 8 e Figura 5), a normalidade dos resíduos passou a ser atendida ($W = 0{,}97882$; $p = 0{,}5033 > 0{,}05$), enquanto a ausência de multicolinearidade (VIF médio $= 1{,}0514$) e a homocedasticidade ($p = 0{,}9069$) se mantiveram. O $R^2_{\text{ajustado}}$ subiu de 16,00\% para 25,69\%, o erro-padrão residual caiu de 12,16 para 9,71 p.p. e o teste $F$ passou a $5{,}2356$ ($p = 0{,}0015$). Os sinais e a significância de `ln_ativo` ($p = 0{,}0315$), `tang` ($p = 0{,}0161$) e `cresc` ($p = 0{,}2017$) foram mantidos; a mudança principal ocorreu em **`roa`**, que antes não era significativa ($p = 0{,}1108$) e passou a ser **negativa e estatisticamente significativa a 1\%** ($\hat{\beta}_3 = -0{,}8130$; $p = 0{,}0081$), em linha com a teoria de *pecking order*.
+
+**e)** O teste $d$ de Durbin-Watson avalia a autocorrelação de primeira ordem entre resíduos em sequência cronológica ($\text{Corr}(e_t, e_{t-1})$). A regressão da Questão 5 usa dados de **corte transversal** (*cross-section*) de 50 empresas em 2024, nos quais a ordem das observações é arbitrária: alterar a ordenação das empresas na base mudaria o valor de $d$ sem qualquer sentido estatístico (FÁVERO; BELFIORE, 2017, p. 560-561 e Fig. 12.100). A autocorrelação dos resíduos deve ser testada em bases com dimensão temporal, isto é, em **séries temporais** (Durbin-Watson ou Breusch-Godfrey) e em **dados em painel** (como o teste de Wooldridge na Questão 7) (GUJARATI; PORTER, 2011, p. 415, 437, 453).
+
+# 6 QUESTÃO 6 (1,50 pt.)
+
+O modelo logit foi estimado por máxima verossimilhança em R com `glm(debent ~ ln_ativo + alav + nm + roa, data = base, family = binomial(link = "logit"))` (equivalente a `logit` e `logit, or` no Stata; bloco Q6), usando as 250 observações de 2020 a 2024 (123 emissões de debêntures, ou 49,20\%, e 127 não emissões, ou 50,80\%). Os coeficientes e as razões de chances constam na Tabela 9.
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Modelo Logit para emissão de debêntures (\texttt{debent}, 2020 a 2024, $N = 250$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrcr@{}}
+\toprule
+\textbf{Variável} & \textbf{Coef. ($\hat{\beta}$)} & \textbf{EP} & \textbf{$z$} & \textbf{$p$-valor} & \textbf{OR} & \textbf{IC 95\% (OR)} & \textbf{Var. chance} \\
+\midrule
+Constante & -11,8078 & 1,6391 & -7,2040 & $< 0{,}0001$ & 0,0000 & $[0{,}0000;\; 0{,}0002]$ & - \\
+\texttt{ln\_ativo} & 0,9331 & 0,1511 & 6,1734 & $< 0{,}0001$ & \textbf{2,5423} & $[1{,}8905;\; 3{,}4188]$ & \textbf{+154,23\%} \\
+\texttt{alav} & 0,0710 & 0,0168 & 4,2280 & $< 0{,}0001$ & \textbf{1,0736} & $[1{,}0388;\; 1{,}1096]$ & \textbf{+7,36\%} \\
+\texttt{nm} & 0,4037 & 0,3152 & 1,2809 & 0,2002 & 1,4974 & $[0{,}8073;\; 2{,}7774]$ & +49,74\% (n.s.) \\
+\texttt{roa} & -0,0132 & 0,0356 & -0,3693 & 0,7119 & 0,9869 & $[0{,}9203;\; 1{,}0583]$ & -1,31\% (n.s.) \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q6). Nota: $LL_0 = -173{,}2548$; $LL = -127{,}0912$; $LR\,\chi^2(4) = 92{,}3272$ ($p = 4{,}2171 \times 10^{-19}$); Pseudo-$R^2$ de McFadden $= 0{,}2664$. Comandos R: \texttt{glm(..., family = binomial(link = "logit"))}, \texttt{exp(coef())} e \texttt{exp(confint.default())}.
+\end{singlespacing}
+\end{table}
+
+**a)** No teste da razão de verossimilhança ($LR\,\chi^2 = -2(LL_0 - LL)$), testa-se $H_0: \beta_1 = \beta_2 = \beta_3 = \beta_4 = 0$ (nenhuma variável explicativa afeta a probabilidade de emitir debêntures) contra $H_1$: pelo menos um $\beta_j \neq 0$. Obteve-se $LR\,\chi^2(4) = 92{,}3272$ e $p = 4{,}2171 \times 10^{-19} \le 0{,}05$. **Rejeita-se $H_0$**: o modelo é globalmente significativo a 5\% (GUJARATI; PORTER, 2011, p. 286-287, 560; FÁVERO; BELFIORE, 2017, Cap. 13, Seção 13.2.2).
+
+**b)** Pelos testes $z$ de Wald ($H_0: \beta_j = 0$ contra $H_1: \beta_j \neq 0$, $\alpha = 5\%$), apenas **`ln_ativo`** e **`alav`** são estatisticamente significativas (`nm`, com $p = 0{,}2002$, e `roa`, com $p = 0{,}7119$, não rejeitam $H_0$):
+
+* **`ln_ativo`** ($\hat{\beta}_1 = 0{,}9331$; $z = 6{,}1734$; $p < 0{,}0001$): sinal **positivo**. Empresas de maior porte têm maior probabilidade de emitir debêntures, pois absorvem melhor os custos fixos de estruturação, registro e classificação de risco no mercado de dívida.
+* **`alav`** ($\hat{\beta}_2 = 0{,}0710$; $z = 4{,}2280$; $p < 0{,}0001$): sinal **positivo**. Companhias mais endividadas recorrem com mais frequência às debêntures para financiar projetos ou refinanciar dívidas existentes.
+
+**c)** As razões de chances ($\text{OR} = e^{\hat{\beta}}$) obtidas na Tabela 9 são: `ln_ativo` $= 2{,}5423$; `alav` $= 1{,}0736$; `nm` $= 1{,}4974$ (n.s.); `roa` $= 0{,}9869$ (n.s.). Para **`ln_ativo`**, como $\text{OR} = 2{,}5423 > 1$, calcula-se $(2{,}5423 - 1) \times 100\% = 154{,}23\%$. Assim, para cada aumento de 1 unidade em `ln_ativo` (multiplicação do ativo total por $e \approx 2{,}718$), a chance (*odds*) de a empresa emitir debêntures no ano aumenta em **154,23\%** (é multiplicada por 2,5423), mantidas constantes as demais variáveis (GUJARATI; PORTER, 2011, p. 557, 560; FÁVERO; BELFIORE, 2017, p. 651; Folha de apoio, p. 11).
+
+**d)** Com *cutoff* $= 0{,}5$ (equivalente a `estat classification`; bloco Q6), a matriz de confusão resultou em $\text{VP} = 90$, $\text{FN} = 33$, $\text{VN} = 100$ e $\text{FP} = 27$ ($N = 250$; Figura 6):
+
+* **Eficiência Geral do Modelo (EGM):** $(90 + 100)/250 = \mathbf{76{,}00\%}$.
+* **Sensitividade:** $90/(90 + 33) = \mathbf{73{,}17\%}$ (acertos entre empresas que emitiram debêntures).
+* **Especificidade:** $100/(100 + 27) = \mathbf{78{,}74\%}$ (acertos entre empresas que não emitiram).
+
+A capacidade preditiva do modelo é satisfatória e equilibrada entre as duas classes. Como 50,80\% das observações são de não emissão, classificar todas as empresas na categoria mais frequente geraria acerto de 50,80\%; o logit eleva o acerto total para 76,00\% (ganho de 25,20 p.p.), mantendo tanto a sensitividade (73,17\%) quanto a especificidade (78,74\%) acima de 73\% (FÁVERO; BELFIORE, 2017, p. 632-636, 651; Folha de apoio, p. 11).
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Probabilidades estimadas pelo modelo Logit e matriz de confusão para \textit{cutoff} $= 0{,}50$ (2020 a 2024).}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_Q6_logit_classificacao.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q6).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+# 7 QUESTÃO 7 (1,50 pt.)
+
+**a)** A estrutura de painel foi declarada com `plm::pdata.frame(base, index = c("id", "ano"))` (equivalente a `xtset id ano`; bloco Q7), confirmando um **painel curto e balanceado** com $n = 50$ empresas, $T = 5$ anos (2020 a 2024) e $N = 250$ observações (GUJARATI; PORTER, 2011, p. 48; FÁVERO; BELFIORE, 2017, p. 791-797). Os modelos *Pooled*, Efeitos Fixos (EF) e Efeitos Aleatórios (EA, método Swamy-Arora) foram estimados com `plm::plm()` e estão reunidos na Tabela 10.
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Modelos de dados em painel para \texttt{alav} (2020 a 2024, $N = 250$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Lcccc@{}}
+\toprule
+\textbf{Variável / Estatística} & \textbf{\textit{Pooled} (MQO)} & \textbf{Efeitos Fixos (EF)} & \textbf{Efeitos Aleatórios (EA)} & \textbf{EA (\textit{cluster} \texttt{id})} \\
+\midrule
+Constante & 30,8582*** & - & 33,2022*** & 33,2022*** \\
+ & (4,8337) & & (8,7958) & (8,4628) \\[3pt]
+\texttt{ln\_ativo} & 2,0633*** & 2,8083 & 2,1469* & 2,1469* \\
+ & (0,5220) & (2,8269) & (0,9772) & (0,9655) \\[3pt]
+\texttt{tang} & 0,3020*** & 0,1326 & 0,2392** & 0,2392** \\
+ & (0,0472) & (0,1237) & (0,0756) & (0,0763) \\[3pt]
+\texttt{roa} & -0,7950*** & -0,9024*** & -0,8843*** & -0,8843*** \\
+ & (0,1350) & (0,1290) & (0,1196) & (0,1509) \\[3pt]
+\texttt{cresc} & 0,0377 & -0,0223 & -0,0138 & -0,0138 \\
+ & (0,0537) & (0,0330) & (0,0325) & (0,0305) \\
+\midrule
+Observações ($N$) & 250 & 250 & 250 & 250 \\
+$R^2$ & 0,2793 & 0,2064 (\textit{within}) & 0,2214 & 0,2214 \\
+Significância global & $F(4, 245) = 23{,}74$ & $F(4, 196) = 12{,}75$ & $\chi^2(4) = 69{,}67$ & - \\
+$\hat{\sigma}_u$ / $\hat{\sigma}_e$ / $\hat{\rho}$ & - & - & 8,824 / 5,691 / 0,706 & 8,824 / 5,691 / 0,706 \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q7). Nota: erros-padrão entre parênteses; significância: * $p < 0{,}05$, ** $p < 0{,}01$, *** $p < 0{,}001$. Comandos R: \texttt{plm::plm()} e \texttt{lmtest::coeftest()} com \texttt{plm::vcovHC(..., method = "arellano", type = "HC1", cluster = "group")}.
+\end{singlespacing}
+\end{table}
+
+**b)** Os testes de especificação para escolha do modelo constam na Tabela 11 (bloco Q7).
+
+\begin{table}[H]
+\begin{singlespacing}
+\caption{Testes de escolha do modelo de dados em painel ($\alpha = 5\%$).}
+\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}Lp{2.8cm}rp{2.1cm}c@{}}
+\toprule
+\textbf{Teste (R)} & \textbf{Hipótese nula ($H_0$)} & \textbf{Estatística} & \textbf{$p$-valor} & \textbf{Decisão} & \textbf{Modelo} \\
+\midrule
+$F$ de Chow (\texttt{pFtest}) & $\alpha_1 = \dots = \alpha_{50} = 0$ (intercepto comum) & $F(49, 196) = 12{,}3231$ & $< 0{,}0001$ & Rejeita $H_0$ & EF \\
+LM Breusch-Pagan (\texttt{plmtest}) & $\sigma_u^2 = 0$ (sem efeitos aleatórios) & $\chi^2(1) = 234{,}7644$ & $< 0{,}0001$ & Rejeita $H_0$ & EA \\
+Hausman (\texttt{phtest}) & $\text{Cov}(\alpha_i, X_{it}) = 0$ (EA consistente) & $\chi^2(4) = 2{,}5785$ & 0,6306 & Não rejeita $H_0$ & \textbf{EA} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\noindent Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q7). Equivalentes Stata: teste $F$ no rodapé de \texttt{xtreg, fe}; \texttt{xttest0}; \texttt{hausman fe re}.
+\end{singlespacing}
+\end{table}
+
+Os testes $F$ de Chow ($p < 2{,}2 \times 10^{-16}$) e LM de Breusch-Pagan ($p < 2{,}2 \times 10^{-16}$) rejeitam o modelo *Pooled*, mostrando que existem diferenças individuais relevantes entre as 50 companhias ($\hat{\rho} = 70{,}6\%$ da variância composta). Como o teste de Hausman ($p = 0{,}6306 > 0{,}05$) não rejeita a ausência de correlação entre os efeitos individuais e as variáveis explicativas, o modelo mais adequado é o de **Efeitos Aleatórios (EA)**, que é consistente e mais eficiente que o modelo de Efeitos Fixos (FÁVERO; BELFIORE, 2017, p. 799-823; GUJARATI; PORTER, 2011, p. 600-603).
+
+**c)** O teste de Wooldridge para autocorrelação serial em painel foi aplicado via `plm::pwfdtest(form_q7, data = pdata, h0 = "fe")` (equivalente a `xtserial`; bloco Q7), com $H_0$: ausência de autocorrelação serial de primeira ordem nos erros idiossincráticos, contra $H_1$: presença de autocorrelação serial. Obteve-se $F(1, 148) = 8{,}2015$ e $p = 0{,}0048 \le 0{,}05$. **Rejeita-se $H_0$**: há autocorrelação serial no painel.
+
+Com autocorrelação, os coeficientes continuam consistentes, mas o estimador perde eficiência e os erros-padrão usuais ficam viesados, comprometendo os testes $t$ e $z$ (GUJARATI; PORTER, 2011, p. 416, 602; FÁVERO; BELFIORE, 2017, p. 561, 797-799). Em painel curto ($n = 50 > T = 5$), a correção consiste em estimar o modelo de Efeitos Aleatórios com **erros-padrão robustos agrupados por empresa** (`cluster = "group"` no R; `vce(cluster id)` no Stata). Conforme a última coluna da Tabela 10, os coeficientes e todas as decisões a 5\% permanecem iguais após a correção.
+
+**d)** No modelo escolhido (**Efeitos Aleatórios**), o coeficiente de `roa` é **$\hat{\beta}_{\text{roa}} = -0{,}8843$**, estatisticamente significativo a 1\% tanto com erros-padrão usuais ($z = -7{,}3946$; $p < 0{,}0001$) quanto com erros-padrão agrupados por empresa ($t = -5{,}8615$; $p = 1{,}47 \times 10^{-8}$). Mantidos constantes o porte (`ln_ativo`), a tangibilidade (`tang`), o crescimento da receita (`cresc`) e as diferenças individuais não observadas entre companhias, cada aumento de 1 ponto percentual no retorno sobre o ativo (`roa`) está associado, em média, a uma redução de **0,8843 ponto percentual** no endividamento (`alav`). Esse efeito negativo está de acordo com a teoria de *pecking order*: empresas mais rentáveis geram mais recursos internos e dependem menos de dívida.
+
+\begin{figure}[H]
+\begin{singlespacing}
+\caption{Coeficientes estimados (IC 95\%) nos modelos \textit{Pooled}, EF e EA e dispersão de \texttt{alav} contra \texttt{roa} (2020 a 2024).}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_Q7_painel_comparacao_roa.png}
+\par\vspace{3pt}
+\begin{flushleft}
+\fontsize{10}{12}\selectfont Fonte: elaboração própria com base em \texttt{Base\_Prova\_B.xlsx} (bloco Q7).
+\end{flushleft}
+\end{singlespacing}
+\end{figure}
+
+# REFERÊNCIAS
+
+\begin{singlespacing}
+\raggedright
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt}
+
+FÁVERO, L. P.; BELFIORE, P. Manual de análise de dados: estatística e modelagem multivariada com Excel®, SPSS® e Stata®. Rio de Janeiro: Elsevier, 2017.
+
+GUIMARÃES, R. S. Métodos Quantitativos Aplicados (PGCON0001): Plano de Ensino, slides Testes de Hipóteses e Prova 2, Modelo B (Folha de apoio). Belém: PPGC/UFPA, 2026.
+
+GUJARATI, D. N.; PORTER, D. C. Econometria básica. 5. ed. Porto Alegre: AMGH, 2011.
+
+R CORE TEAM. R: A language and environment for statistical computing. Vienna: R Foundation for Statistical Computing, 2026. Versão 4.6.1.
+
+STEVENSON, W. J. Estatística aplicada à administração. São Paulo: Harbra, 2001.
+\end{singlespacing}
