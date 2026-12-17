@@ -1,4 +1,11 @@
 # PGCON0001: Prova 2 (Modelo B), Estrutura de Capital e Emissão de Debêntures em R
+<p align="left">
+  <a href="https://orcid.org/0009-0006-3594-920X" target="_blank">
+    <img src="https://img.shields.io/badge/ORCID-0009--0006--3594--920X-A6CE39?style=flat&logo=orcid&logoColor=white" alt="ORCID" />
+  </a>
+  <img src="https://img.shields.io/badge/R-4.6.1-276DC3?style=flat&logo=r&logoColor=white" alt="R 4.6.1" />
+  <img src="https://img.shields.io/badge/RStudio-IDE-75AADB?style=flat&logo=rstudio&logoColor=white" alt="RStudio" />
+</p>
 
 Resolução da Prova 2 (Modelo B) da disciplina Métodos Quantitativos Aplicados (`PGCON0001`), do Programa de Pós-Graduação em Ciências Contábeis da Universidade Federal do Pará (PPGC/ICSA/UFPA), executada em R / RStudio com equivalência aos comandos do Stata indicados na Folha de apoio.
 
