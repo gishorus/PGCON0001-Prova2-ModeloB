@@ -4,7 +4,7 @@ Resolução da Prova 2 (Modelo B) da disciplina Métodos Quantitativos Aplicados
 
 * **Discente:** Jeancarlos da Silva Soares (Matrícula: `202689770007`)
 * **Professor:** Dr. Rinaldo de Sousa Guimarães
-* **Período:** 2026.4
+* **Período:** 2026.2
 * **Base de dados:** `Base_Prova_B.xlsx` (painel balanceado com 50 companhias abertas brasileiras não financeiras, de 2020 a 2024, $N = 250$).
 
 ## Arquivos do repositório
@@ -46,7 +46,7 @@ Resolução da Prova 2 (Modelo B) da disciplina Métodos Quantitativos Aplicados
    ```
 3. Compile o PDF a partir do arquivo R Markdown (requer `rmarkdown` e TinyTeX/LaTeX):
    ```r
-   rmarkdown::render("P2_PGCON0001_Jeancarlos_Soares.Rmd")
+   rmarkdown::render("P2_PGCON0001_Jeancarlos_S_Soares.Rmd")
    ```
 
 ## Referências
